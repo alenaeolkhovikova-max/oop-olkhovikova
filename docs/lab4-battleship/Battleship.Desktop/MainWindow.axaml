@@ -1,0 +1,119 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Battleship.Desktop"
+        x:Class="Battleship.Desktop.MainWindow"
+        Title="Морской бой"
+        Width="960" Height="740"
+        MinWidth="900" MinHeight="700"
+        Background="#F4F6FB"
+        WindowStartupLocation="CenterScreen">
+
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Background" Value="#E6EAF4" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#D5DBEA" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#4F6EF7" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#3E5BE0" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="MinHeight" Value="38" />
+    </Style>
+  </Window.Styles>
+
+  <Grid Margin="18">
+
+    <!-- ===== Стартовый экран ===== -->
+    <Border x:Name="StartPanel" Width="480" VerticalAlignment="Center" HorizontalAlignment="Center"
+            Padding="24" CornerRadius="16" Background="White" BorderBrush="#D9DEEA" BorderThickness="1">
+      <StackPanel Spacing="8">
+        <TextBlock Text="Морской бой" FontSize="26" FontWeight="SemiBold" Foreground="#1F2A44" />
+        <TextBlock Text="Ваше имя" Foreground="#1F2A44" Margin="0,8,0,0" />
+        <TextBox x:Name="NameBox" Text="Игрок" MaxLength="20" />
+
+        <TextBlock Text="Создать игру по сети" FontWeight="SemiBold" Foreground="#1F2A44" Margin="0,14,0,0" />
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Grid.Column="0" Text="Порт" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#6B7490" />
+          <TextBox Grid.Column="1" x:Name="HostPortBox" Text="5050" />
+          <Button Grid.Column="2" x:Name="HostButton" Content="Создать игру" Classes="primary"
+                  Margin="10,0,0,0" Click="HostButton_Click" />
+        </Grid>
+
+        <TextBlock Text="Подключиться к игре" FontWeight="SemiBold" Foreground="#1F2A44" Margin="0,14,0,0" />
+        <Grid ColumnDefinitions="Auto,*,Auto,90,Auto">
+          <TextBlock Grid.Column="0" Text="Адрес" VerticalAlignment="Center" Margin="0,0,10,0" Foreground="#6B7490" />
+          <TextBox Grid.Column="1" x:Name="AddressBox" Text="127.0.0.1" />
+          <TextBlock Grid.Column="2" Text="Порт" VerticalAlignment="Center" Margin="10,0,10,0" Foreground="#6B7490" />
+          <TextBox Grid.Column="3" x:Name="JoinPortBox" Text="5050" />
+          <Button Grid.Column="4" x:Name="JoinButton" Content="Подключиться" Classes="primary"
+                  Margin="10,0,0,0" Click="JoinButton_Click" />
+        </Grid>
+
+        <TextBlock Text="Одному" FontWeight="SemiBold" Foreground="#1F2A44" Margin="0,14,0,0" />
+        <Button x:Name="BotButton" Content="Играть с компьютером" HorizontalAlignment="Stretch"
+                Click="BotButton_Click" />
+
+        <Button x:Name="CancelHostButton" Content="Отменить ожидание" IsVisible="False"
+                HorizontalAlignment="Stretch" Margin="0,8,0,0" Click="CancelHostButton_Click" />
+        <TextBlock x:Name="StartMessage" TextWrapping="Wrap" Foreground="#6B7490" Margin="0,8,0,0" />
+      </StackPanel>
+    </Border>
+
+    <!-- ===== Игровой экран ===== -->
+    <DockPanel x:Name="GamePanel" IsVisible="False">
+
+      <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12" HorizontalAlignment="Center">
+        <TextBlock x:Name="StatusText" FontSize="22" FontWeight="SemiBold" Foreground="#1F2A44"
+                   HorizontalAlignment="Center" />
+        <TextBlock x:Name="InfoText" Foreground="#6B7490" HorizontalAlignment="Center"
+                   TextWrapping="Wrap" MinHeight="20" />
+      </StackPanel>
+
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,14,0,0"
+                  HorizontalAlignment="Center">
+        <Button x:Name="AutoButton" Content="Расставить автоматически" Click="AutoButton_Click" />
+        <Button x:Name="RotateButton" Content="Повернуть (R)" Click="RotateButton_Click" />
+        <Button x:Name="UndoButton" Content="Убрать последний" Click="UndoButton_Click" />
+        <Button x:Name="ReadyButton" Content="Готов!" Classes="primary" Click="ReadyButton_Click" />
+        <Button x:Name="RestartButton" Content="Новая партия" Classes="primary" IsVisible="False"
+                Click="RestartButton_Click" />
+        <Button x:Name="LeaveButton" Content="Выйти в меню" Click="LeaveButton_Click" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,*" VerticalAlignment="Center">
+
+        <StackPanel Grid.Column="0" Spacing="8" HorizontalAlignment="Center">
+          <TextBlock x:Name="MyCaption" Text="Ваше поле" FontWeight="SemiBold" Foreground="#1F2A44"
+                     HorizontalAlignment="Center" />
+          <Border CornerRadius="16" Background="White" BorderBrush="#D9DEEA" BorderThickness="1" Padding="16">
+            <local:BoardView x:Name="MyBoardView" />
+          </Border>
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Center">
+          <TextBlock x:Name="EnemyCaption" Text="Поле соперника" FontWeight="SemiBold" Foreground="#1F2A44"
+                     HorizontalAlignment="Center" />
+          <Border CornerRadius="16" Background="White" BorderBrush="#D9DEEA" BorderThickness="1" Padding="16">
+            <local:BoardView x:Name="EnemyBoardView" />
+          </Border>
+        </StackPanel>
+
+      </Grid>
+    </DockPanel>
+
+  </Grid>
+</Window>
